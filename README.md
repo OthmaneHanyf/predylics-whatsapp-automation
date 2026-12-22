@@ -13,6 +13,7 @@ Monorepo Python 3.12 / FastAPI regroupant les deux exercices demandés autour de
 | Socle partagé | `shared/` | Client Meta Graph API (`httpx`), vérification HMAC `X-Hub-Signature-256`, challenge `GET`, normalisation E.164, extraction PDF (`pypdf`), SQLAlchemy 2.x (SQLite WAL / PostgreSQL), logs JSON masqués. |
 | Configuration externe | `apps/piolet/config/catalogue.yaml`, `apps/medical/config/registry.example.yaml`, `apps/medical/config/prescriptions/` | Catalogue initial PIOLET, modèle de registre médecin et copies des ordonnances fictives (`ordonnance-P01.pdf`, `ordonnance-P02.pdf`). |
 | Échantillons PDF | `fixtures/sample_pdfs/` | Copies des 4 PDF fictifs fournis (le dossier source `Test Software Engineer & Agentic AI Engineer/` reste intact). |
+| Démonstration WhatsApp réelle | `docs/demo-whatsapp.png` | Capture de l'échange réel de l'Exercice 1 (voir [Démonstration WhatsApp réelle](#démonstration-whatsapp-réelle-exercice-1)). |
 | Simulateur local | `scripts/simulate_whatsapp.py` | Rejoue les scénarios nominaux et d'erreur des deux exercices sans clés externes, ou envoie un webhook HTTP signé vers un serveur lancé. |
 | Tests automatisés | `tests/` | 57 tests unitaires, d'intégration, de concurrence SQLite et de robustesse fail-closed. |
 | Conteneurisation | `Dockerfile`, `.dockerignore` | Build multi-stage `python:3.12-slim` (utilisateur non-root, `APP_MODULE` sélectionnable entre PIOLET et Médical). |
@@ -120,9 +121,21 @@ Scénarios vérifiés par `pytest` et le simulateur :
 
 ---
 
+### Démonstration WhatsApp réelle (Exercice 1)
+
+Échange réalisé le 22/12/2026 depuis un vrai compte WhatsApp, avec le service PIOLET et l'API Gemini réelle : devis, question de clarification, devis remplacé, refus du devis caduc, puis commande confirmée (stock HYD passé de 12 à 7).
+
+![Échange WhatsApp réel avec l'assistant PIOLET](docs/demo-whatsapp.png)
+
+- **Canal** : bac à sable WhatsApp de 360dialog, qui utilise le format de messages de Meta. Un relais local, non versionné, ajoute la signature et le `phone_number_id` absents de ce bac à sable ; le code du service est celui de ce dépôt, sans modification. L'image assemble deux captures du même échange.
+- **Limites** : ce bac à sable n'accepte que le texte. Les notes vocales ont été vérifiées avec l'API Gemini réelle, mais pas via WhatsApp ; l'Exercice 2 (PDF) a été vérifié par les tests et le simulateur, pas via WhatsApp.
+- **Numéro configurable** : `PIOLET_PHONE_NUMBER_ID` dans `.env`. Le branchement direct sur un numéro Meta est décrit ci-dessous.
+
+---
+
 ## Étapes proposées (non testées sans identifiants ou outils externes)
 
-### Démonstration WhatsApp réelle (Meta Cloud API)
+### Branchement direct sur Meta WhatsApp Cloud API
 
 1. Créer une application **Meta Business / WhatsApp Cloud API** et récupérer :
    - `META_WHATSAPP_ACCESS_TOKEN`
@@ -131,7 +144,7 @@ Scénarios vérifiés par `pytest` et le simulateur :
    - Les `phone_number_id` (numéro PIOLET et numéro médecin)
 2. Renseigner `.env` à partir de `.env.example` et créer `apps/medical/config/registry.yaml` à partir de `registry.example.yaml` avec vos numéros de test réels (autorisés dans Meta).
 3. Renseigner `GEMINI_API_KEY` pour activer les appels texte et notes vocales réels sur Exercice 1.
-   *(Vérifié avec l'API Gemini réelle : demandes texte, question de clarification, demande multi-références et note vocale française `audio/ogg` Opus. L'échange complet via WhatsApp reste à faire avec des identifiants Meta.)*
+   *(Vérifié avec l'API Gemini réelle : demandes texte, question de clarification, demande multi-références et note vocale française `audio/ogg` Opus. L'échange direct avec l'API Meta reste à faire avec des identifiants Meta.)*
 4. Lancer un ou les deux services :
 
 ```bash
