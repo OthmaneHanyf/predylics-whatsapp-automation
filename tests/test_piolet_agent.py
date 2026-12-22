@@ -219,6 +219,18 @@ async def test_invalid_requests_get_a_french_explanation(
     assert service.get_active_quote(conv_id) is None
 
 
+async def test_stalled_gemini_call_is_retried_once(tmp_path: Path) -> None:
+    agent, _service, conv_id, fake = _make_agent(
+        tmp_path,
+        [TimeoutError("stalled"), _fc_response("create_quote", {"sku": "STD", "area_m2": "7"})],
+    )
+    turn = await agent.respond(
+        conversation_id=conv_id, history=[], active_quote=None, text="7 m² de plaques standard"
+    )
+    assert turn.reply_text.startswith("Devis 1.")
+    assert len(fake._models.calls) == 2
+
+
 async def test_agent_handles_gemini_timeout_gracefully(tmp_path: Path) -> None:
     engine = create_db_engine(f"sqlite:///{tmp_path / 'err.db'}")
     Base.metadata.create_all(engine)
@@ -226,7 +238,7 @@ async def test_agent_handles_gemini_timeout_gracefully(tmp_path: Path) -> None:
     seed_catalogue(sf, CATALOGUE_PATH)
     service = PioletService(sf)
     conv_id = service.get_or_create_conversation(wa_phone_e164="+33611111111", phone_number_id="p1")
-    fake = _FakeGeminiClient([TimeoutError("boom")])
+    fake = _FakeGeminiClient([TimeoutError("boom"), TimeoutError("boom")])
     agent = GeminiPioletAgent(
         settings=PioletSettings(app_env="test", gemini_api_key="dummy"),
         service=service,

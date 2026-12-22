@@ -16,6 +16,6 @@ class PioletSettings(CommonSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_max_tool_calls: int = 5
-    gemini_timeout_seconds: float = 30.0
+    gemini_timeout_seconds: float = 15.0
     piolet_history_limit: int = 12
     piolet_max_audio_bytes: int = 16 * 1024 * 1024

@@ -14,7 +14,7 @@ Monorepo Python 3.12 / FastAPI regroupant les deux exercices demandés autour de
 | Configuration externe | `apps/piolet/config/catalogue.yaml`, `apps/medical/config/registry.example.yaml`, `apps/medical/config/prescriptions/` | Catalogue initial PIOLET, modèle de registre médecin et copies des ordonnances fictives (`ordonnance-P01.pdf`, `ordonnance-P02.pdf`). |
 | Échantillons PDF | `fixtures/sample_pdfs/` | Copies des 4 PDF fictifs fournis (le dossier source `Test Software Engineer & Agentic AI Engineer/` reste intact). |
 | Simulateur local | `scripts/simulate_whatsapp.py` | Rejoue les scénarios nominaux et d'erreur des deux exercices sans clés externes, ou envoie un webhook HTTP signé vers un serveur lancé. |
-| Tests automatisés | `tests/` | 56 tests unitaires, d'intégration, de concurrence SQLite et de robustesse fail-closed. |
+| Tests automatisés | `tests/` | 57 tests unitaires, d'intégration, de concurrence SQLite et de robustesse fail-closed. |
 | Conteneurisation | `Dockerfile`, `.dockerignore` | Build multi-stage `python:3.12-slim` (utilisateur non-root, `APP_MODULE` sélectionnable entre PIOLET et Médical). |
 | Infrastructure GCP (esquisse) | `infra/main.tf`, `infra/variables.tf`, `infra/outputs.tf` | Service `google_cloud_run_v2_service` lié à un compte de service dédié ; ressources complémentaires documentées en commentaires. |
 | Pipeline CI/CD | `.github/workflows/ci.yml` | GitHub Actions : lint/format `ruff`, `pytest`, smoke checks simulateur, `docker build`, validation Terraform. |
@@ -84,7 +84,7 @@ uv sync --python 3.12 --extra dev
 uv run ruff check shared apps scripts tests
 uv run ruff format --check shared apps scripts tests
 
-# 3. Suite de tests automatisés (56 tests passés)
+# 3. Suite de tests automatisés (57 tests passés)
 uv run pytest -v
 
 # 4. Simulations locales complètes (sans clés Meta ni Gemini)
@@ -131,7 +131,7 @@ Scénarios vérifiés par `pytest` et le simulateur :
    - Les `phone_number_id` (numéro PIOLET et numéro médecin)
 2. Renseigner `.env` à partir de `.env.example` et créer `apps/medical/config/registry.yaml` à partir de `registry.example.yaml` avec vos numéros de test réels (autorisés dans Meta).
 3. Renseigner `GEMINI_API_KEY` pour activer les appels texte et notes vocales réels sur Exercice 1.
-   *(Note : l'acceptation en direct d'un fichier WhatsApp `audio/ogg` Opus dépend du modèle Gemini actif ; non testée ici faute de clé API.)*
+   *(Vérifié avec l'API Gemini réelle : demandes texte, question de clarification, demande multi-références et note vocale française `audio/ogg` Opus. L'échange complet via WhatsApp reste à faire avec des identifiants Meta.)*
 4. Lancer un ou les deux services :
 
 ```bash
@@ -183,4 +183,4 @@ Le workflow GitHub Actions est basé sur ce dépôt réel et a été exécuté a
 - **SQLite vs PostgreSQL** : SQLite en mode `WAL` convient parfaitement à une démonstration locale mono-instance. En production multi-instances sur Cloud Run, basculer `PIOLET_DATABASE_URL` / `MEDICAL_DATABASE_URL` vers PostgreSQL avec une URL `postgresql+psycopg://...` (pilote inclus dans l'image Docker, extra `postgres` en local ; course sur les stocks et anti-doublons vérifiés sur PostgreSQL 16) et ajouter des migrations Alembic.
 - **Tâches asynchrones** : `BackgroundTasks` avec `cpu_idle = false` suffit sur une instance dédiée ; pour un fort trafic horizontal, remplacer l'exécution in-process par Cloud Tasks.
 - **Expiration des devis et panier multi-références** : hors périmètre minimal de l'exercice ; le modèle est extensible sans refonte majeure.
-- **Vérification audio live** : si un modèle Gemini rejetait un conteneur Opus spécifique de WhatsApp, prévoir une conversion `ffmpeg` vers WAV/MP3 avant l'appel API.
+- **Latence Gemini** : un appel bloqué est interrompu après `GEMINI_TIMEOUT_SECONDS` (15 s) et rejoué une fois ; au-delà, le client reçoit un message l'invitant à réessayer.

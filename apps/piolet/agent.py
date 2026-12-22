@@ -345,6 +345,22 @@ class GeminiPioletAgent:
         contents.append(types.Content(role="user", parts=current_parts))
         return contents
 
+    async def _generate(
+        self, client: Any, contents: list[types.Content], config: types.GenerateContentConfig
+    ) -> Any | None:
+        """Call Gemini, retrying once because a request occasionally stalls or fails."""
+        for attempt in (1, 2):
+            try:
+                return await asyncio.wait_for(
+                    client.aio.models.generate_content(
+                        model=self._settings.gemini_model, contents=contents, config=config
+                    ),
+                    timeout=self._settings.gemini_timeout_seconds,
+                )
+            except Exception as exc:
+                logger.warning("gemini_call_failed", extra={"attempt": attempt, "error": repr(exc)})
+        return None
+
     async def respond(
         self,
         *,
@@ -383,17 +399,8 @@ class GeminiPioletAgent:
         max_calls = max(1, self._settings.gemini_max_tool_calls)
 
         for _ in range(max_calls):
-            try:
-                response = await asyncio.wait_for(
-                    client.aio.models.generate_content(
-                        model=self._settings.gemini_model,
-                        contents=contents,
-                        config=config,
-                    ),
-                    timeout=self._settings.gemini_timeout_seconds,
-                )
-            except Exception as exc:
-                logger.warning("gemini_call_failed", extra={"error": str(exc)})
+            response = await self._generate(client, contents, config)
+            if response is None:
                 return AgentTurnResult(
                     reply_text=catalogue_reply or FALLBACK_ERROR_MESSAGE,
                     transcript_hint=transcript_hint,
