@@ -1,0 +1,19 @@
+# Catalogue initial PIOLET (modifiable sans toucher au code source).
+products:
+  - sku: "STD"
+    name: "Plaque standard"
+    unit_surface_m2: "3"
+    unit_price_eur: "9.20"
+    stock_qty: 40
+
+  - sku: "HYD"
+    name: "Plaque hydrofuge grand format"
+    unit_surface_m2: "3"
+    unit_price_eur: "14.80"
+    stock_qty: 12
+
+  - sku: "MINI"
+    name: "Plaque hydrofuge compacte"
+    unit_surface_m2: "1.5"
+    unit_price_eur: "8.90"
+    stock_qty: 20

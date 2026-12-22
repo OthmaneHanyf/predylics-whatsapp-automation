@@ -1,0 +1,17 @@
+# Configuration externe du service médical (aucune modification du code requise).
+# Copiez ce fichier vers `apps/medical/config/registry.yaml` (ignoré par git) et
+# renseignez vos numéros de test réels.
+
+doctor_phone_number_id: "replace-with-doctor-phone-number-id"
+prescriptions_dir: "./apps/medical/config/prescriptions"
+
+patients:
+  - patient_id: "P01"
+    phone: "+33600000001"
+    prescription_file: "ordonnance-P01.pdf"
+    authorized: true
+
+  - patient_id: "P02"
+    phone: "+33600000002"
+    prescription_file: "ordonnance-P02.pdf"
+    authorized: true

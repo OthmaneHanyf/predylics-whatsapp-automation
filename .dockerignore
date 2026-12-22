@@ -1,0 +1,25 @@
+.git
+.gitignore
+.github
+.planning
+.agents
+.env
+.env.*
+!.env.example
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+data
+*.db
+*.db-shm
+*.db-wal
+infra
+tests
+fixtures
+Test Software Engineer & Agentic AI Engineer
+README.md
+# Real patient numbers: mount this file at runtime, never bake it into the image
+apps/medical/config/registry.yaml
