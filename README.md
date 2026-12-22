@@ -169,7 +169,7 @@ terraform apply -var="project_id=<GCP_PROJECT>" -var="image=<REGION>-docker.pkg.
 
 ### Pipeline CI/CD (`.github/workflows/ci.yml`)
 
-Le workflow GitHub Actions est basé sur ce dépôt réel (non exécuté tant que le dépôt n'est pas poussé sur GitHub) :
+Le workflow GitHub Actions est basé sur ce dépôt réel et a été exécuté avec succès sur GitHub (les trois jobs) :
 - **Déclencheurs** : `push` sur `main`/`master` et `pull_request`.
 - **Job `lint-and-test`** : `uv sync --frozen --extra dev`, `ruff check`, `ruff format --check`, `pytest -v`, puis exécution des deux scénarios de `scripts/simulate_whatsapp.py`.
 - **Job `docker-build`** (`needs: [lint-and-test]`) : `docker build -t predylics-whatsapp:ci .`.
